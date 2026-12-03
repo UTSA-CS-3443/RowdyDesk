@@ -10,23 +10,23 @@ RowdyDesk is a ticketing application with a user and admin page. Users can creat
 - Log out
 ### User Side
  
-- Submit tickets with a title, description, and priority
+- Submit tickets with a short description, full description, and category
 - View the status of their own tickets (Open, In Progress, Resolved, Closed)
-- Add comments or updates to their tickets
-- Search and filter their ticket history
+- Add comments or updates to their draft tickets
+- View their ticket history
 ### Admin Side
  
-- View all tickets submitted by users
-- Assign tickets to technicians
+- View all tickets submitted by users and Admins
+- Assign tickets to other admins
 - Update ticket status and priority
-- Add internal notes and respond to users
-- Manage user accounts
+- Manage and view user accounts(deleting and promoting to Admin)
 - Search and filter all tickets
+- View tickets assigned to you
 ## Contributors
  
 | Name | Role / Contribution |
 |------|---------------------|
-| [Damien Peters] | [Project Manager, model logic, controller logic] |
+| [Damien Peters] | [Project Manager - model logic, controller logic] |
 | [Alexander Dominguez] | [Designer - ] |
 | [Roman Pendleton] | [Tester/Quality Assurance - Controller logic ] |
 | [Juan Puente] | [Documentation Specialist - User interface, Manual testing, Documentation] |
@@ -34,6 +34,19 @@ RowdyDesk is a ticketing application with a user and admin page. Users can creat
  
 ### Requirements
  
-- requirement 1
+- Java: (add version)
+- Maven: (add version)
+- OS: Windows, macOS, or Linux with a display
+- Internet access
+- Special files: None
 ### Steps
+1. Clone the team repository:
+2. Build the project with Maven
+3. Launch the application
+4. The Rowdy Desk login window will open. Login with one of the test admin accounts or create your own user account.
+   | Role | Username | Password |
+   |------|----------|----------|
+   | Admin | [JohnTech] | [nomore] |
+   | User | [guest] | [_] |
 ## Known Issues
+- []
