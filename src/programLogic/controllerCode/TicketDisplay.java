@@ -13,7 +13,7 @@ public final class TicketDisplay {
     public static String statusText(Status status) {
         if (status == null) return "";
         return switch (status) {
-            case ON_HOLD -> "On Hold";
+            case PENDING -> "Pending";
             case UNASSIGNED -> "Unassigned";
             case INPROGRESS -> "In Progress";
             case RESOLVED -> "Resolved";

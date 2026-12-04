@@ -13,9 +13,9 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="programLogic.controllerCode.LoginScreenController">
    <center>
-      <VBox alignment="CENTER" BorderPane.alignment="CENTER">
+      <VBox alignment="CENTER" prefHeight="200.0" prefWidth="407.0" BorderPane.alignment="CENTER">
          <children>
-            <VBox alignment="CENTER">
+            <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
                <children>
                   <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
                      <image>
@@ -24,22 +24,20 @@
                   </ImageView>
                   <Label text="Welcome to RowdyDesk!" />
                </children>
-               <padding>
-                  <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
-               </padding>
             </VBox>
-            <HBox alignment="CENTER" prefWidth="200.0">
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <VBox prefWidth="286.0">
+                  <VBox prefHeight="109.0" prefWidth="286.0">
                      <children>
                         <TextField fx:id="usernameField" promptText="Username" />
                         <PasswordField fx:id="passwordField" onKeyPressed="#enterKeyPressed" promptText="Password" />
+                        <Label fx:id="errorLabel" textFill="RED" />
                      </children>
                      <padding>
                         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                      </padding>
                   </VBox>
-                  <VBox fx:id="accountCreationVBox" prefWidth="286.0">
+                  <VBox fx:id="accountCreationVBox" prefHeight="109.0" prefWidth="286.0">
                      <children>
                         <TextField fx:id="displayNameField" promptText="Display Name (Full Name)" />
                         <TextField fx:id="emailField" promptText="Email" />
@@ -48,7 +46,6 @@
                   </VBox>
                </children>
             </HBox>
-            <Label fx:id="errorLabel" alignment="TOP_LEFT" textFill="RED" wrapText="true" />
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
                <children>
                   <Button fx:id="createAccountButton" mnemonicParsing="false" onMouseClicked="#onCreateAccountButtonClicked" text="Create Account" />

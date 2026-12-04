@@ -4,10 +4,10 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
-import javafx.scene.control.Pagination;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -43,12 +43,9 @@ public class AdminUserListController {
     @FXML
     protected TableColumn<Account, String> roleCol;
 
-    @FXML
-    protected Pagination pagination;
-
     private final ObservableList<Account> allUsers = FXCollections.observableArrayList();
     private final FilteredList<Account> filtered = new FilteredList<>(allUsers);
-    private TablePager<Account> pager;
+    private final SortedList<Account> sorted = new SortedList<>(filtered);
 
     @FXML
     protected void initialize() {
@@ -59,7 +56,8 @@ public class AdminUserListController {
         roleCol.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().isAdminAccount() ? "Admin" : "User"));
 
-        pager = new TablePager<>(usersTable, pagination, filtered);
+        sorted.comparatorProperty().bind(usersTable.comparatorProperty());
+        usersTable.setItems(sorted);
 
         usersTable.setRowFactory(table -> {
             TableRow<Account> row = new TableRow<>();
@@ -77,7 +75,6 @@ public class AdminUserListController {
                     || contains(a.getUserName(), q)
                     || contains(a.getDisplayName(), q)
                     || contains(a.getEmail(), q));
-            pager.firstPage();
             updateCount();
         });
 
@@ -85,8 +82,7 @@ public class AdminUserListController {
     }
 
     public void refresh() {
-        allUsers.setAll(AccountManager.getInstance().getAllAccounts());
-        pager.firstPage();
+        allUsers.setAll(AccountManager.getInstance().getAllAcounts());
         updateCount();
     }
 

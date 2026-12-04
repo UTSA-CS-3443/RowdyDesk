@@ -28,7 +28,7 @@ public class InputValidator {
     public static boolean isValidUsername(String username) {
         if(!isNumberBetween(username.length(), 3, 16)) return false;
         for(char c : username.toCharArray()) {
-            if(!((c >= 'a' && c <= 'z') || Character.isDigit(c) || c == '_')) return false;
+            if(!(Character.isAlphabetic(c) || Character.isDigit(c) || c == '_')) return false;
         }
         return true;
     }
@@ -40,11 +40,11 @@ public class InputValidator {
     }
 
     public static boolean isValidDisplayName(String displayName) {
-        return displayName.indexOf(' ') != -1 && displayName.indexOf(',') == -1;
+        return displayName.indexOf(' ') != -1;
     }
 
     public static boolean isValidEmail(String email) {
-        return email.matches("^.+@.+\\..+$") && email.indexOf(',') == -1;
+        return email.matches("^.+@.+\\..+$");
     }
 
     public static boolean isValidPhone(String phone) {

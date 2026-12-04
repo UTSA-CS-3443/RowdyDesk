@@ -7,9 +7,6 @@ import java.util.Date;
  */
 public class Ticket {
 
-    public static final int HIGHEST_URGENCY = 1;
-    public static final int LOWEST_URGENCY = 3;
-
     private final int id;
     private Status ticketStatus;
     Account user;
@@ -19,9 +16,6 @@ public class Ticket {
     private final Date timeCreated;
 
     private Account author;
-
-    private String category;
-    private int urgency = LOWEST_URGENCY;
 
     /**
      * Creates a ticket with its requester, assignment, content, status, and creation time.
@@ -107,25 +101,6 @@ public class Ticket {
 
     public void setAuthor(Account author) {
         this.author = author;
-    }
-
-    /** @return the ticket's category, or {@code null} when none was recorded */
-    public String getCategory() {
-        return category;
-    }
-
-    /** Updates the ticket's category. */
-    public void setCategory(String category) {
-        this.category = category;
-    }
-    /** @return the urgency, from {@link #HIGHEST_URGENCY} (1) to {@link #LOWEST_URGENCY} (3) */
-    public int getUrgency() {
-        return urgency;
-    }
-
-    /** Updates the ticket's urgency. */
-    public void setUrgency(int urgency) {
-        this.urgency = urgency;
     }
 
 

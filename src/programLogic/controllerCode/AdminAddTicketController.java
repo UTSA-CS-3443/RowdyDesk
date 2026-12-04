@@ -62,7 +62,7 @@ public class AdminAddTicketController {
         urgency.setConverter(TicketFormOptions.urgencyConverter());
         urgency.setValue(TicketFormOptions.DEFAULT_URGENCY);
 
-        userSelect.setItems(FXCollections.observableArrayList(accountManager.getAllAccounts()));
+        userSelect.setItems(FXCollections.observableArrayList(accountManager.getAllAcounts()));
         userSelect.setConverter(TicketFormOptions.accountConverter());
 
         adminSelect.setItems(TicketFormOptions.adminChoices());
@@ -76,8 +76,6 @@ public class AdminAddTicketController {
 
         shortDescriptionField.setText(draft.getShortDescription());
         longDescriptionField.setText(draft.getLongDescription());
-        category.setValue(draft.getCategory());
-        urgency.setValue(draft.getUrgency());
         userSelect.setValue(draft.getUser());
         adminSelect.setValue(draft.getAssignedTo() == null ? TicketFormOptions.NO_ADMIN : draft.getAssignedTo());
     }
@@ -98,16 +96,15 @@ public class AdminAddTicketController {
 
         if (currentDraft != null) {
             ticketManager.submitDraft(currentDraft, openedFor, assignee,
-                    shortDescriptionField.getText(), longDescriptionField.getText(),
-                    category.getValue(), urgency.getValue());
+                    shortDescriptionField.getText(), longDescriptionField.getText());
         } else {
             Ticket ticket = ticketManager.createTicket(openedFor,
-                    shortDescriptionField.getText(), longDescriptionField.getText(),
-                    category.getValue(), urgency.getValue());
+                    shortDescriptionField.getText(), longDescriptionField.getText());
             if (assignee != null) {
                 ticketManager.assignTicket(ticket, assignee);
             }
         }
+        // TODO: add Urgency and Category
 
         goToDashboard();
     }
@@ -124,9 +121,7 @@ public class AdminAddTicketController {
                 userSelect.getValue(),
                 selectedAdminOrNull(),
                 shortDescriptionField.getText(),
-                longDescriptionField.getText(),
-                category.getValue(),
-                urgency.getValue());
+                longDescriptionField.getText());
 
         goToDashboard();
     }
