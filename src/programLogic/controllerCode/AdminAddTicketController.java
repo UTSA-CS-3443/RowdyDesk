@@ -62,7 +62,7 @@ public class AdminAddTicketController {
         urgency.setConverter(TicketFormOptions.urgencyConverter());
         urgency.setValue(TicketFormOptions.DEFAULT_URGENCY);
 
-        userSelect.setItems(FXCollections.observableArrayList(accountManager.getAllAcounts()));
+        userSelect.setItems(FXCollections.observableArrayList(accountManager.getAllAccounts()));
         userSelect.setConverter(TicketFormOptions.accountConverter());
 
         adminSelect.setItems(TicketFormOptions.adminChoices());

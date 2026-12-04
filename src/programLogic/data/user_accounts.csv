@@ -1,12 +1,8 @@
-5678,admin,dro,helloimdro,dronine,-,-,-
 0,user,guest,_,guest,-,-,-
-6,admin,roman,cabit47,ziriksi,-,-,-
-7,admin,Damien,bigpaws,spoof,-,-,-
-8,admin,MochaCat,something234,mochacatttt,-,-,-
-10,user,JohnTech,nomore,Tech,techjohn@gmail.com,-,-
-5681,user,albert,***pass***,Albert Giggles,fffff@email.com,210-413-4813,fakefilepath
-5682,admin,Jp3,Password1,John Bridges,jp3@gmail.com,1234567890,fakefilepath
+1,user,demoUser,userpass,Demo User,user@rowdydesk.com,2104584110,fakefilepath
+2,admin,demoAdmin,adminpass,Demo Admin,admin@rowdydesk.com,2104585555,fakefilepath
+3,admin,roman,cabit47,ziriksi,-,-,-
+4,admin,damien,bigpaws,spoof,-,-,-
+5,user,dro,hiimdro1,dro,dro@goobcon.net,-,-
+6,user,juan,hellojuan,Juan,juan@utsa.edu,-,-
 5683,user,evildro,imevildro,yuppppp a,yup@dro.com,2222112111,fakefilepath
-5684,user,asdasd,password1,dro dro,ht@hi.com,2222222222,fakefilepath
-5685,user,demoUser,userpass,Demo User,user@rowdydesk.com,2104584110,fakefilepath
-5685,admin,demoAdmin,adminpass,Demo Admin,admin@rowdydesk.com,2104585555,fakefilepath

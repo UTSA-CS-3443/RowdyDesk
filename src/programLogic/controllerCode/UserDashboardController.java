@@ -40,6 +40,7 @@ public class UserDashboardController {
     protected Label emailLabel;
 
     // TODO ??? what this
+    // its a mystery wdym
     @FXML
     protected Label mysteryLabel;
 
@@ -127,7 +128,6 @@ public class UserDashboardController {
     @FXML
     protected void onNewTicketButtonClicked(MouseEvent event) {
         UserAddTicketController controller = (UserAddTicketController)SceneSwitcher.switchScene(event, "/resources/user-add-ticket.fxml");
-        //if(controller != null) controller.loadTicket(1111);
     }
 
     @FXML

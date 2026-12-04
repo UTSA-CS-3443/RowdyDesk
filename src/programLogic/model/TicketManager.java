@@ -235,14 +235,6 @@ public class TicketManager {
         return count;
     }
 
-    /** Appends work notes to a ticket's detailed description and persists the change. */
-    /*
-    public void addWorkNotesToTicket(Ticket ticket, String worknotes) {
-        ticket.setLongDescription(ticket.getLongDescription() + "\n\n" + worknotes);
-        saveDataToFile();
-    }
-     */
-
     /** Resolves a ticket and moves it from the active collection to the archive. */
     public void resolveTicket(Ticket ticket) {
         if(ticket.getTicketStatus() == Status.RESOLVED || ticket.getTicketStatus() == Status.DELETED) {
@@ -256,7 +248,7 @@ public class TicketManager {
     }
     /** Reopens an archived ticket and restores its appropriate active status. */
     public void reopenTicket(Ticket ticket) {
-        if(ticket.getTicketStatus() == Status.INPROGRESS || ticket.getTicketStatus() == Status.UNASSIGNED || ticket.getTicketStatus() == Status.PENDING) {
+        if(ticket.getTicketStatus() == Status.INPROGRESS || ticket.getTicketStatus() == Status.UNASSIGNED || ticket.getTicketStatus() == Status.ON_HOLD) {
             return;
         }
 

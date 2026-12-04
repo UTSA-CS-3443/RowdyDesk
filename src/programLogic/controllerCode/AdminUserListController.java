@@ -85,7 +85,7 @@ public class AdminUserListController {
     }
 
     public void refresh() {
-        allUsers.setAll(AccountManager.getInstance().getAllAcounts());
+        allUsers.setAll(AccountManager.getInstance().getAllAccounts());
         pager.firstPage();
         updateCount();
     }

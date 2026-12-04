@@ -14,6 +14,9 @@ import programLogic.model.AccountManager;
 import programLogic.model.AdminAccount;
 import javafx.scene.paint.Color;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 /**
  * Handles console login and account-creation workflows.
@@ -73,6 +76,29 @@ public class LoginScreenController {
         String email = emailField.getText();
         String phone = phoneField.getText();
 
+        List<String> errors = new ArrayList<>();
+        if(AccountManager.getInstance().findAccount(username) != null) {
+            errors.add("Username is already taken.");
+        } else if(!InputValidator.isValidUsername(username)) {
+            errors.add("Username: 3-16 lowercase letters, numbers or _");
+        }
+        if(!InputValidator.isValidPassword(password)) {
+            errors.add("Password: 8-64 characters, no commas");
+        }
+        if(!InputValidator.isValidDisplayName(displayName)) {
+            errors.add("Display name: first and last name, no commas");
+        }
+        if(!InputValidator.isValidEmail(email)) {
+            errors.add("Email: use name@site.com, no commas");
+        }
+        if(!InputValidator.isValidPhone(phone)) {
+            errors.add("Phone: use 555-123-4567");
+        }
+        if(!errors.isEmpty()) {
+            showError(String.join("\n", errors));
+            return;
+        }
+
         try {
             AccountManager.getInstance().register(username, password, displayName, email, phone, "fakefilepath");
             showSuccess("Account created! You can now log in.");
@@ -93,12 +119,29 @@ public class LoginScreenController {
         if( event.getCode() == KeyCode.ENTER) {
             onLoginButtonClicked(event);
         }
-    }
+    } //so good mwah
 
     @FXML
     protected void onLoginButtonClicked(Event event) {
         String username = usernameField.getText();
         String password = passwordField.getText();
+
+        List<String> errors = new ArrayList<>();
+
+        if(username.isBlank() && password.isEmpty()) {
+            errors.add("Please enter your username and password.");
+        }
+        else if(username.isBlank()) {
+            errors.add("Enter your username.");
+        }
+        else if(password.isEmpty()) {
+            errors.add("Enter your password.");
+        }
+
+        if(!errors.isEmpty()) {
+            showError(String.join("\n", errors));
+            return;
+        }
 
         try {
             AccountManager.getInstance().login(username, password);

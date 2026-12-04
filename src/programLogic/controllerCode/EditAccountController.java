@@ -11,6 +11,8 @@ import programLogic.model.Account;
 import programLogic.model.AccountManager;
 
 import javax.security.auth.login.LoginException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -57,20 +59,45 @@ public class EditAccountController {
         String email = emailField.getText();
         String phone = phoneField.getText();
 
-        try {
-            Account loggedIn = AccountManager.getInstance().getLoggedIn();
-            AccountManager.getInstance().login(loggedIn.getUserName(), password);
+        Account loggedIn = AccountManager.getInstance().getLoggedIn();
+        List<String> errors = new ArrayList<>();
 
-            loggedIn.setUserName(username);
-            loggedIn.setDisplayName(displayName);
-            loggedIn.setEmail(email);
-            loggedIn.setPhone(phone);
-
-            AccountManager.getInstance().editAccount(loggedIn);
-            SceneSwitcher.switchScene(event, "/resources/user-dashboard.fxml");
-        } catch(LoginException e) {
-            errorLabel.setText(e.getMessage());
+        if(!username.equals(loggedIn.getUserName())) {
+            Account owner = AccountManager.getInstance().findAccount(username);
+            if(!InputValidator.isValidUsername(username)) {
+                errors.add("Username: 3-16 lowercase letters, numbers or _");
+            } else if(owner != null && owner.getId() != loggedIn.getId()) {
+                errors.add("Username: already taken.");
+            }
         }
+        if(!displayName.equals(loggedIn.getDisplayName()) && !InputValidator.isValidDisplayName(displayName)) {
+            errors.add("Display name: first and last name, no commas");
+        }
+        if(!email.equals(loggedIn.getEmail()) && !InputValidator.isValidEmail(email)) {
+            errors.add("Email: use name@site.com, no commas");
+        }
+        if(!phone.equals(loggedIn.getPhone()) && !InputValidator.isValidPhone(phone)) {
+            errors.add("Phone: use 555-123-4567");
+        }
+
+        try {
+            AccountManager.getInstance().login(loggedIn.getUserName(), password);
+        } catch(LoginException e) {
+            errors.add(e.getMessage());
+        }
+
+        if(!errors.isEmpty()) {
+            errorLabel.setText(String.join("\n", errors));
+            return;
+        }
+
+        loggedIn.setUserName(username);
+        loggedIn.setDisplayName(displayName);
+        loggedIn.setEmail(email);
+        loggedIn.setPhone(phone);
+
+        AccountManager.getInstance().editAccount(loggedIn);
+        SceneSwitcher.switchScene(event, "/resources/user-dashboard.fxml");
     }
 
     @FXML
