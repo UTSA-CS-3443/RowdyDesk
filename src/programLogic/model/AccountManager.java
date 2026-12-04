@@ -14,27 +14,27 @@ import java.util.Scanner;
  */
 public class AccountManager {
 
-    private final ArrayList<Account> allAcounts;
+    private final ArrayList<Account> allAccounts;
     private Account loggedIn;
     private final String accountDataPath = "src/programLogic/data/user_accounts.csv";
     int currentIDNumber;
 
     public AccountManager() {
-        allAcounts = new ArrayList<Account>();
+        allAccounts = new ArrayList<Account>();
     }
 
     private static AccountManager instance;
 
     /** @return all accounts currently managed by this instance */
-    public ArrayList<Account> getAllAcounts() {
-        return allAcounts;
+    public ArrayList<Account> getAllAccounts() {
+        return allAccounts;
     }
 
     /** @return all admin accounts currently managed by this instance */
     public ArrayList<AdminAccount> getAllAdminAccounts() {
         ArrayList<AdminAccount> adminAccounts = new ArrayList<>();
 
-        for(Account acc : allAcounts) {
+        for(Account acc : allAccounts) {
             if(acc.isAdminAccount()) adminAccounts.add((AdminAccount) acc);
         }
 
@@ -68,7 +68,7 @@ public class AccountManager {
      * @throws LoginException if the user is not found or the password is incorrect
      */
     public void login(String userName, String password) throws LoginException {
-        for(Account acc : allAcounts) {
+        for(Account acc : allAccounts) {
             if(acc.getUserName().equalsIgnoreCase(userName)) {
                 if(acc.getPassword().equals(password)) {
                     getInstance().loggedIn = acc;
@@ -91,7 +91,7 @@ public class AccountManager {
     /** Saves all managed accounts to the account data file. */
     public void saveAccounts() {
         try(FileWriter fw = new FileWriter(accountDataPath);) {
-            for(Account acc : allAcounts) {
+            for(Account acc : allAccounts) {
                 fw.write(String.format("%d,%s,%s,%s,%s,%s,%s,%s\n",
                         acc.getId(),
                         acc.isAdminAccount() ? "admin" : "user",
@@ -120,9 +120,9 @@ public class AccountManager {
                 String[] data = f.nextLine().split(",");
                 if(data.length == 0) continue;
                 if(data[1].equals("admin")) {
-                    allAcounts.add(new AdminAccount(Integer.parseInt(data[0]), data[2], data[3], data[4], data[5], data[6], data[7]));
+                    allAccounts.add(new AdminAccount(Integer.parseInt(data[0]), data[2], data[3], data[4], data[5], data[6], data[7]));
                 } else {
-                    allAcounts.add(new Account(Integer.parseInt(data[0]), data[2], data[3], data[4], data[5], data[6], data[7]));
+                    allAccounts.add(new Account(Integer.parseInt(data[0]), data[2], data[3], data[4], data[5], data[6], data[7]));
                 }
                 currentIDNumber = (Integer.parseInt(data[0]) >= currentIDNumber) ? Integer.parseInt(data[0]) + 1 : currentIDNumber;
             }
@@ -143,22 +143,22 @@ public class AccountManager {
             throw new IllegalArgumentException("User already exists.");
         }
         if(!InputValidator.isValidUsername(username)) {
-            throw new IllegalArgumentException("Invalid username. Usernames should be between 3 and 16 characters and use only uppercase and lowercase letters, numbers, and underscores.");
+            throw new IllegalArgumentException("Invalid username. Usernames should be between 3 and 16 characters and use only lowercase letters, numbers, and underscores.");
         }
         if(!InputValidator.isValidPassword(password)) {
             throw new IllegalArgumentException("Invalid password. Passwords should be between 8 and 64 characters and not use commas.");
         }
         if(!InputValidator.isValidDisplayName(displayName)) {
-            throw new IllegalArgumentException("Invalid display name. Display names should include at least one space.");
+            throw new IllegalArgumentException("Invalid display name. Display names should include at least one space and no commas.");
         }
         if(!InputValidator.isValidEmail(email)) {
-            throw new IllegalArgumentException("Invalid email. Emails should follow the format ____@___.__");
+            throw new IllegalArgumentException("Invalid email. Emails should follow the format ____@___.__ and not use commas.");
         }
         if(!InputValidator.isValidPhone(phone)) {
             throw new IllegalArgumentException("Invalid phone number. Phone numbers should follow the format XXX-XXX-XXXX or XXXXXXXXXX");
         }
         Account newAccount = new Account(currentIDNumber, username, password, displayName, email, phone, profilePictureFilePath);
-        allAcounts.add(newAccount);
+        allAccounts.add(newAccount);
         saveAccounts();
         return newAccount;
     }
@@ -188,14 +188,14 @@ public class AccountManager {
     /** Replaces a stored account with updated account information and persists it. */
     public void editAccount(Account newAccountInfo) {
         Account accountToUpdate = findAccount(newAccountInfo.getId());
-        allAcounts.set(allAcounts.indexOf(accountToUpdate), newAccountInfo);
+        allAccounts.set(allAccounts.indexOf(accountToUpdate), newAccountInfo);
 
         saveAccounts();
     }
 
     /** Deletes an account and unassigns any tickets assigned to an administrator. */
     public void deleteAccount(Account account) {
-        allAcounts.remove(account);
+        allAccounts.remove(account);
 
         if(account instanceof AdminAccount) {
             for(Ticket ticket : ((AdminAccount) account).getAssignedTickets()) {
@@ -211,14 +211,14 @@ public class AccountManager {
         if(account instanceof AdminAccount) {
             return;
         }
-        int index = allAcounts.indexOf(account);
-        allAcounts.remove(account);
+        int index = allAccounts.indexOf(account);
+        allAccounts.remove(account);
         AdminAccount newAdmin = new AdminAccount(account.getId(), account.getUserName(), account.getPassword(), account.getDisplayName(), account.getEmail(), account.getPhone(), account.getProfilePictureFilePath());
 
         newAdmin.setTickets(account.getTickets());
         TicketManager.getInstance().relinkAccount(account, newAdmin);
 
-        allAcounts.add(index,newAdmin);
+        allAccounts.add(index,newAdmin);
 
         saveAccounts();
     }
@@ -232,19 +232,19 @@ public class AccountManager {
 
         for(Ticket t : new ArrayList<>(admin.getAssignedTickets())) {
             Status s = t.getTicketStatus();
-            if(s == Status.INPROGRESS || s == Status.UNASSIGNED || s == Status.PENDING) {
+            if(s == Status.INPROGRESS || s == Status.UNASSIGNED || s == Status.ON_HOLD) {
                 tm.assignTicket(t, null);
             } else {
                 t.setAssignedTo(null);
             }
         }
 
-        int index = allAcounts.indexOf(account);
-        allAcounts.remove(account);
+        int index = allAccounts.indexOf(account);
+        allAccounts.remove(account);
         Account newUser = new Account(account.getId(), account.getUserName(), account.getPassword(), account.getDisplayName(), account.getEmail(), account.getPhone(), account.getProfilePictureFilePath());
         newUser.setTickets(account.getTickets());
         tm.relinkAccount(account, newUser);
-        allAcounts.add(index, newUser);
+        allAccounts.add(index, newUser);
 
         saveAccounts();
     }
@@ -256,7 +256,7 @@ public class AccountManager {
      */
     public Account findAccount(int id) {
 
-        for(Account acc : allAcounts) {
+        for(Account acc : allAccounts) {
             if(acc.getId() == id) {
                 return acc;
             }
@@ -270,8 +270,8 @@ public class AccountManager {
      */
     public Account findAccount(String userName) {
 
-        for(Account acc : allAcounts) {
-            if(acc.getUserName().equals(userName)) {
+        for(Account acc : allAccounts) {
+            if(acc.getUserName().equalsIgnoreCase(userName)) {
                 return acc;
             }
         }
@@ -285,7 +285,7 @@ public class AccountManager {
      */
     public AdminAccount findAdminAccount(int id) {
 
-        for(Account acc : allAcounts) {
+        for(Account acc : allAccounts) {
             if(acc.getId() == id && acc instanceof AdminAccount) {
                 return (AdminAccount)acc;
             }
@@ -300,8 +300,8 @@ public class AccountManager {
      */
     public AdminAccount findAdminAccount(String userName) {
 
-        for(Account acc : allAcounts) {
-            if(acc.getUserName().equals(userName) && acc instanceof AdminAccount) {
+        for(Account acc : allAccounts) {
+            if(acc.getUserName().equalsIgnoreCase(userName) && acc instanceof AdminAccount) {
                 return (AdminAccount)acc;
             }
         }

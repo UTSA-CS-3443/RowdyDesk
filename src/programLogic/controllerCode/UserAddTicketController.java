@@ -76,10 +76,12 @@ public class UserAddTicketController {
 
         if (currentDraft != null) {
             TicketManager.getInstance().submitDraft(currentDraft, me, null,
-                    shortDescriptionField.getText(), longDescriptionField.getText());
+                    shortDescriptionField.getText(), longDescriptionField.getText(),
+                    category.getValue(), Ticket.LOWEST_URGENCY);
         } else {
             TicketManager.getInstance().createTicket(me,
-                    shortDescriptionField.getText(), longDescriptionField.getText());
+                    shortDescriptionField.getText(), longDescriptionField.getText(),
+                    category.getValue(), Ticket.LOWEST_URGENCY);
         }
 
         goToDashboard();
@@ -94,7 +96,8 @@ public class UserAddTicketController {
 
         Account me = AccountManager.getInstance().getLoggedIn();
         TicketManager.getInstance().saveDraft(currentDraft, me, me, null,
-                shortDescriptionField.getText(), longDescriptionField.getText());
+                shortDescriptionField.getText(), longDescriptionField.getText(),
+                category.getValue(), Ticket.LOWEST_URGENCY);
 
         goToDashboard();
     }
@@ -120,15 +123,20 @@ public class UserAddTicketController {
 
         shortDescriptionField.setText(draft.getShortDescription());
         longDescriptionField.setText(draft.getLongDescription());
+        category.setValue(draft.getCategory());
     }
 
     public void loadTicket(int id) {
-        Ticket ticket = TicketManager.getInstance().findTicket(id);
+        loadTicket(TicketManager.getInstance().findTicket(id));
+    }
+
+    public void loadTicket(Ticket ticket) {
         if (ticket == null) return;
 
         titleLabel.setText("Ticket #" + Ticket.formatNumber(ticket.getId()));
         shortDescriptionField.setText(ticket.getShortDescription());
         longDescriptionField.setText(ticket.getLongDescription());
+        category.setValue(ticket.getCategory());
         if (ticket.getUser() != null) {
             userSelect.setItems(FXCollections.observableArrayList(ticket.getUser()));
             userSelect.setValue(ticket.getUser());

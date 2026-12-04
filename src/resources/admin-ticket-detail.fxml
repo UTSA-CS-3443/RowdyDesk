@@ -24,7 +24,12 @@
             </Label>
             <HBox alignment="CENTER_RIGHT" prefHeight="57.0" prefWidth="620.0">
                <children>
-                  <Button mnemonicParsing="false" onAction="#saveClicked" text="Save Changes">
+                  <Button fx:id="reopenButton" managed="false" mnemonicParsing="false" onAction="#reopenClicked" text="Reopen Ticket" visible="false">
+                     <HBox.margin>
+                        <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
+                     </HBox.margin>
+                  </Button>
+                  <Button fx:id="saveButton" mnemonicParsing="false" onAction="#saveClicked" text="Save Changes">
                      <HBox.margin>
                         <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                      </HBox.margin>
@@ -55,34 +60,38 @@
                   <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                </padding>
             </Label>
-            <HBox alignment="CENTER" prefHeight="294.0" prefWidth="776.0">
+            <HBox alignment="CENTER" prefHeight="380.0" prefWidth="776.0">
                <padding>
                   <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                </padding>
                <children>
-                  <VBox prefHeight="260.0" prefWidth="280.0" spacing="4.0">
+                  <VBox alignment="CENTER_LEFT" prefHeight="350.0" prefWidth="280.0" spacing="4.0">
                      <children>
                         <Label text="Short Description" />
                         <TextField fx:id="shortDescriptionField" />
                         <Label text="Opened for" />
-                        <Label fx:id="openedForLabel" text="-" />
+                        <TextField fx:id="openedForField" editable="false" focusTraversable="false" style="-fx-control-inner-background: #e6e6e6; -fx-text-inner-color: #666666;" text="-" />
                         <Label text="Created" />
-                        <Label fx:id="createdLabel" text="-" />
+                        <TextField fx:id="createdField" editable="false" focusTraversable="false" style="-fx-control-inner-background: #e6e6e6; -fx-text-inner-color: #666666;" text="-" />
+                        <Label text="Category" />
+                        <ChoiceBox fx:id="categorySelect" prefWidth="280.0" />
+                        <Label text="Urgency" />
+                        <ChoiceBox fx:id="urgencySelect" prefWidth="280.0" />
                         <Label text="Status" />
-                        <ChoiceBox fx:id="statusSelect" prefWidth="275.0" />
+                        <ChoiceBox fx:id="statusSelect" prefWidth="280.0" />
                         <Label text="Assigned To" />
-                        <ChoiceBox fx:id="adminSelect" prefWidth="275.0" />
+                        <ChoiceBox fx:id="adminSelect" prefWidth="280.0" />
                      </children>
                   </VBox>
                   <Separator orientation="VERTICAL" prefHeight="200.0">
                      <padding>
-                        <Insets bottom="16.0" left="16.0" right="16.0" top="12.0" />
+                        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                      </padding>
                   </Separator>
-                  <VBox prefHeight="260.0" prefWidth="340.0" spacing="4.0">
+                  <VBox alignment="CENTER_LEFT" prefWidth="340.0" spacing="4.0">
                      <children>
                         <Label text="Description" />
-                        <TextArea fx:id="longDescriptionField" prefHeight="230.0" prefWidth="341.0" wrapText="true" />
+                        <TextArea fx:id="longDescriptionField" prefWidth="340.0" wrapText="true" />
                      </children>
                   </VBox>
                </children>
