@@ -76,6 +76,8 @@ public class AdminAddTicketController {
 
         shortDescriptionField.setText(draft.getShortDescription());
         longDescriptionField.setText(draft.getLongDescription());
+        category.setValue(draft.getCategory());
+        urgency.setValue(draft.getUrgency());
         userSelect.setValue(draft.getUser());
         adminSelect.setValue(draft.getAssignedTo() == null ? TicketFormOptions.NO_ADMIN : draft.getAssignedTo());
     }
@@ -96,15 +98,16 @@ public class AdminAddTicketController {
 
         if (currentDraft != null) {
             ticketManager.submitDraft(currentDraft, openedFor, assignee,
-                    shortDescriptionField.getText(), longDescriptionField.getText());
+                    shortDescriptionField.getText(), longDescriptionField.getText(),
+                    category.getValue(), urgency.getValue());
         } else {
             Ticket ticket = ticketManager.createTicket(openedFor,
-                    shortDescriptionField.getText(), longDescriptionField.getText());
+                    shortDescriptionField.getText(), longDescriptionField.getText(),
+                    category.getValue(), urgency.getValue());
             if (assignee != null) {
                 ticketManager.assignTicket(ticket, assignee);
             }
         }
-        // TODO: add Urgency and Category
 
         goToDashboard();
     }
@@ -121,7 +124,9 @@ public class AdminAddTicketController {
                 userSelect.getValue(),
                 selectedAdminOrNull(),
                 shortDescriptionField.getText(),
-                longDescriptionField.getText());
+                longDescriptionField.getText(),
+                category.getValue(),
+                urgency.getValue());
 
         goToDashboard();
     }

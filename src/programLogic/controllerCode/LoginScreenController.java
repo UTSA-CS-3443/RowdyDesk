@@ -12,6 +12,7 @@ import javafx.scene.layout.VBox;
 import programLogic.model.Account;
 import programLogic.model.AccountManager;
 import programLogic.model.AdminAccount;
+import javafx.scene.paint.Color;
 
 
 /**
@@ -53,7 +54,7 @@ public class LoginScreenController {
         try {
             AccountManager.getInstance();
         } catch(Exception e) {
-            errorLabel.setText(e.getMessage());
+            showError(e.getMessage());
         }
         closeAccountCreation();
     }
@@ -62,7 +63,7 @@ public class LoginScreenController {
     protected void onCreateAccountButtonClicked() {
         if(loginButton.isVisible()) {
             openAccountCreation();
-            errorLabel.setText("Please fill out the fields.");
+            showError("Please fill out the fields.");
             return;
         }
 
@@ -74,16 +75,16 @@ public class LoginScreenController {
 
         try {
             AccountManager.getInstance().register(username, password, displayName, email, phone, "fakefilepath");
-            errorLabel.setText("Account created! You can now log in.");
+            showSuccess("Account created! You can now log in.");
             closeAccountCreation();
         } catch(Exception e) {
-            errorLabel.setText(e.getMessage());
+            showError(e.getMessage());
         }
     }
 
     @FXML
     protected void onCancelCreateAccountButtonClicked() {
-        errorLabel.setText("");
+        showSuccess("");
         closeAccountCreation();
     }
 
@@ -107,7 +108,7 @@ public class LoginScreenController {
                 SceneSwitcher.switchScene(event,"/resources/user-dashboard.fxml");
             }
         } catch(Exception e) {
-            errorLabel.setText(e.getMessage());
+            showError(e.getMessage());
         }
     }
 
@@ -121,5 +122,15 @@ public class LoginScreenController {
         accountCreationVBox.setVisible(false);       accountCreationVBox.setManaged(false);
         cancelCreateAccountButton.setVisible(false); cancelCreateAccountButton.setManaged(false);
         loginButton.setVisible(true);                loginButton.setManaged(true);
+    }
+
+    private void showSuccess(String message) {
+        errorLabel.setTextFill(Color.GREEN);
+        errorLabel.setText(message);
+    }
+
+    private void showError(String message) {
+        errorLabel.setTextFill(Color.RED);
+        errorLabel.setText(message);
     }
 }

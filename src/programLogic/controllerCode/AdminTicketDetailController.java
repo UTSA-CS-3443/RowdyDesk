@@ -2,6 +2,7 @@ package programLogic.controllerCode;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -35,10 +36,22 @@ public class AdminTicketDetailController {
     protected Label createdLabel;
 
     @FXML
+    protected Label categoryLabel;
+
+    @FXML
+    protected ChoiceBox<Integer> urgencySelect;
+
+    @FXML
     protected ChoiceBox<Status> statusSelect;
 
     @FXML
     protected ChoiceBox<AdminAccount> adminSelect;
+
+    @FXML
+    protected Button saveButton;
+
+    @FXML
+    protected Button reopenButton;
 
     @FXML
     protected Label errorDisplay;
@@ -61,6 +74,9 @@ public class AdminTicketDetailController {
 
         adminSelect.setItems(TicketFormOptions.adminChoices());
         adminSelect.setConverter(TicketFormOptions.adminConverter());
+
+        urgencySelect.setItems(FXCollections.observableArrayList(TicketFormOptions.URGENCIES));
+        urgencySelect.setConverter(TicketFormOptions.urgencyConverter());
     }
 
     public void loadTicket(Ticket picked) {
@@ -71,6 +87,8 @@ public class AdminTicketDetailController {
         longDescriptionField.setText(picked.getLongDescription());
         openedForLabel.setText(picked.getUser() == null ? "-" : TicketFormOptions.describe(picked.getUser()));
         createdLabel.setText(TicketDisplay.dateTime(picked.getTimeCreated()));
+        categoryLabel.setText(picked.getCategory() == null ? "-" : picked.getCategory());
+        urgencySelect.setValue(picked.getUrgency());
         statusSelect.setValue(picked.getTicketStatus());
 
         AdminAccount current = picked.getAssignedTo();
@@ -79,6 +97,32 @@ public class AdminTicketDetailController {
             if (current != null && admin.getId() == current.getId()) match = admin;
         }
         adminSelect.setValue(match);
+
+        if (isArchived(picked)) {
+            statusSelect.setItems(FXCollections.observableArrayList(picked.getTicketStatus()));
+            statusSelect.setValue(picked.getTicketStatus());
+            shortDescriptionField.setEditable(false);
+            longDescriptionField.setEditable(false);
+            statusSelect.setDisable(true);
+            adminSelect.setDisable(true);
+            urgencySelect.setDisable(true);
+            saveButton.setVisible(false);
+            saveButton.setManaged(false);
+            reopenButton.setVisible(true);
+            reopenButton.setManaged(true);
+        }
+    }
+
+    private boolean isArchived(Ticket t) {
+        return t.getTicketStatus() == Status.RESOLVED || t.getTicketStatus() == Status.DELETED;
+    }
+
+    @FXML
+    protected void reopenClicked() {
+        if (ticket == null || !isArchived(ticket)) return;
+
+        TicketManager.getInstance().reopenTicket(ticket);
+        goToDashboard();
     }
 
     @FXML
@@ -117,6 +161,7 @@ public class AdminTicketDetailController {
         TicketManager tm = TicketManager.getInstance();
         ticket.setShortDescription(shortDescriptionField.getText());
         ticket.setLongDescription(longDescriptionField.getText());
+        if (urgencySelect.getValue() != null) ticket.setUrgency(urgencySelect.getValue());
 
         if (assignmentChanged) {
             tm.assignTicket(ticket, newAdmin);

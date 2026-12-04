@@ -99,8 +99,12 @@ public class TicketManager {
      *
      * @return the newly created ticket
      */
-    public Ticket createTicket(Account user, String shortDescription, String longDescription) {
+
+    public Ticket createTicket(Account user, String shortDescription, String longDescription,
+                               String category, int urgency) {
         Ticket newTicket = new Ticket(nextTicketId(), user, null, shortDescription, longDescription, Status.UNASSIGNED,new Date());
+        newTicket.setCategory(category);
+        newTicket.setUrgency(urgency);
 
         addTicket(newTicket);
         user.addTicket(newTicket);
@@ -108,9 +112,8 @@ public class TicketManager {
         return newTicket;
     }
 
-
     public Ticket saveDraft(Ticket draft, Account author, Account openedFor, AdminAccount assignedTo,
-                            String shortDescription, String longDescription) {
+                            String shortDescription, String longDescription, String category, int urgency) {
         if(draft == null) {
             draft = new Ticket(nextTicketId(), openedFor, assignedTo, shortDescription, longDescription, Status.DRAFT, new Date());
             draft.setAuthor(author);
@@ -121,18 +124,22 @@ public class TicketManager {
             draft.setShortDescription(shortDescription);
             draft.setLongDescription(longDescription);
         }
+        draft.setCategory(category);
+        draft.setUrgency(urgency);
         saveDataToFile();
         return draft;
     }
 
     public Ticket submitDraft(Ticket draft, Account openedFor, AdminAccount assignTo,
-                              String shortDescription, String longDescription) {
+                              String shortDescription, String longDescription, String category, int urgency) {
         draftTickets.remove(draft);
 
         draft.setUser(openedFor);
         draft.setAssignedTo(null);
         draft.setShortDescription(shortDescription);
         draft.setLongDescription(longDescription);
+        draft.setCategory(category);
+        draft.setUrgency(urgency);
         draft.setTicketStatus(Status.UNASSIGNED);
         draft.setAuthor(null);
 
@@ -148,6 +155,16 @@ public class TicketManager {
     public void discardDraft(Ticket draft) {
         draftTickets.remove(draft);
         saveDataToFile();
+    }
+
+    public ArrayList<Ticket> getArchivedFor(Account user) {
+        ArrayList<Ticket> mine = new ArrayList<>();
+        for(Ticket t : archivedTickets) {
+            if(t.getUser() != null && t.getUser().getId() == user.getId()) {
+                mine.add(t);
+            }
+        }
+        return mine;
     }
 
     public ArrayList<Ticket> getDraftsFor(Account author) {
@@ -219,10 +236,12 @@ public class TicketManager {
     }
 
     /** Appends work notes to a ticket's detailed description and persists the change. */
+    /*
     public void addWorkNotesToTicket(Ticket ticket, String worknotes) {
         ticket.setLongDescription(ticket.getLongDescription() + "\n\n" + worknotes);
         saveDataToFile();
     }
+     */
 
     /** Resolves a ticket and moves it from the active collection to the archive. */
     public void resolveTicket(Ticket ticket) {
@@ -249,6 +268,9 @@ public class TicketManager {
 
         archivedTickets.remove(ticket);
         activeTickets.add(ticket);
+        if(ticket.getUser() != null && !ticket.getUser().getTickets().contains(ticket)) {
+            ticket.getUser().addTicket(ticket);
+        }
 
         saveDataToFile();
     }
@@ -386,7 +408,13 @@ public class TicketManager {
         Status ticketStatus = Status.parseInt(splitLine[5]);
         Date ticketCreated = new Date(Long.parseLong(splitLine[6]));
 
-        return new Ticket(ticketId, user, assignedTo, shortDesc, longDesc,ticketStatus, ticketCreated);
+        Ticket ticket = new Ticket(ticketId, user, assignedTo, shortDesc, longDesc,ticketStatus, ticketCreated);
+        if(splitLine.length > 8) {
+            String category = unescape(splitLine[7]);
+            ticket.setCategory(category.isEmpty() ? null : category);
+            ticket.setUrgency(Integer.parseInt(splitLine[8].trim()));
+        }
+        return ticket;
     }
 
     /**
@@ -398,14 +426,16 @@ public class TicketManager {
         int userId = (ticket.user == null) ? -1 : ticket.user.getId();
         String assignedId = (ticket.getAssignedTo() == null) ? "0000" : String.valueOf(ticket.assignedTo.getId());
 
-        return String.format("%d,%d,%s,%s,%s,%d,%d\n",
+        return String.format("%d,%d,%s,%s,%s,%d,%d,%s,%d\n",
                 ticket.getId(),
                 userId,
                 assignedId,
                 escape(ticket.shortDescription),
                 escape(ticket.longDescription),
                 ticket.getTicketStatus().ordinal(),
-                ticket.getTimeCreated().getTime());
+                ticket.getTimeCreated().getTime(),
+                escape(ticket.getCategory() == null ? "" : ticket.getCategory()),
+                ticket.getUrgency());
     }
 
     private String escape(String text) {
@@ -415,20 +445,5 @@ public class TicketManager {
     private String unescape(String text) {
         return text.replace("\\,", ",").replace("\\n", "\n");
     }
-
-    /** Replaces an active ticket with updated information and persists the change. */
-    public void editTicket(Ticket newInfo) {
-        Ticket ticketToUpdate = findTicket(newInfo.getId());
-        activeTickets.set(activeTickets.indexOf(ticketToUpdate), newInfo);
-
-        saveDataToFile();
-    }
-
-    /** @return the number of active tickets */
-    public int getActiveTicketCount() {
-        return activeTickets.size();
-    }
-
-
 
  }
