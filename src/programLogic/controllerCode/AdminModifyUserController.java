@@ -92,16 +92,16 @@ public class AdminModifyUserController {
         if (!username.equals(account.getUserName())) {
             Account owner = accounts.findAccount(username);
             if (!InputValidator.isValidUsername(username)) {
-                errors.add("Username: 3-16 characters, letters, numbers and underscores only.");
+                errors.add("Username: 3-16 characters, lowercase letters, numbers and underscores only.");
             } else if (owner != null && owner.getId() != account.getId()) {
                 errors.add("Username: that username is already taken.");
             }
         }
         if (!displayName.equals(account.getDisplayName()) && !InputValidator.isValidDisplayName(displayName)) {
-            errors.add("Display Name: needs at least one space (first and last name).");
+            errors.add("Display Name: needs at least one space (first and last name) and no commas.");
         }
         if (!email.equals(account.getEmail()) && !InputValidator.isValidEmail(email)) {
-            errors.add("Email: should look like name@site.com");
+            errors.add("Email: should look like name@site.com, no commas.");
         }
         if (!phone.equals(account.getPhone()) && !InputValidator.isValidPhone(phone)) {
             errors.add("Phone: should look like 555-123-4567 or 5551234567.");
@@ -158,7 +158,7 @@ public class AdminModifyUserController {
         int open = 0;
         for (Ticket t : ((AdminAccount) account).getAssignedTickets()) {
             Status s = t.getTicketStatus();
-            if (s == Status.INPROGRESS || s == Status.UNASSIGNED || s == Status.PENDING) open++;
+            if (s == Status.INPROGRESS || s == Status.UNASSIGNED || s == Status.ON_HOLD) open++;
         }
 
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,

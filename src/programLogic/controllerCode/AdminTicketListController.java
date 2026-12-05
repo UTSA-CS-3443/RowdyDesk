@@ -4,10 +4,10 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.Pagination;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -46,6 +46,9 @@ public class AdminTicketListController {
     protected TableColumn<Ticket, String> statusCol;
 
     @FXML
+    protected TableColumn<Ticket, String> urgencyCol;
+
+    @FXML
     protected TableColumn<Ticket, String> openedForCol;
 
     @FXML
@@ -54,21 +57,24 @@ public class AdminTicketListController {
     @FXML
     protected TableColumn<Ticket, String> createdCol;
 
+    @FXML
+    protected Pagination pagination;
+
     private final ObservableList<Ticket> shown = FXCollections.observableArrayList();
     private final FilteredList<Ticket> filtered = new FilteredList<>(shown);
-    private final SortedList<Ticket> sorted = new SortedList<>(filtered);
+    private TablePager<Ticket> pager;
 
     @FXML
     protected void initialize() {
         numberCol.setCellValueFactory(cell -> new SimpleStringProperty(TicketDisplay.number(cell.getValue())));
         shortCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getShortDescription()));
         statusCol.setCellValueFactory(cell -> new SimpleStringProperty(TicketDisplay.statusText(cell.getValue().getTicketStatus())));
+        urgencyCol.setCellValueFactory(cell -> new SimpleStringProperty(TicketFormOptions.urgencyConverter().toString(cell.getValue().getUrgency())));
         openedForCol.setCellValueFactory(cell -> new SimpleStringProperty(TicketDisplay.person(cell.getValue().getUser(), "-")));
         assignedCol.setCellValueFactory(cell -> new SimpleStringProperty(TicketDisplay.person(cell.getValue().getAssignedTo(), "Unassigned")));
         createdCol.setCellValueFactory(cell -> new SimpleStringProperty(TicketDisplay.date(cell.getValue().getTimeCreated())));
 
-        sorted.comparatorProperty().bind(ticketsTable.comparatorProperty());
-        ticketsTable.setItems(sorted);
+        pager = new TablePager<>(ticketsTable, pagination, filtered);
 
         ticketsTable.setRowFactory(table -> {
             TableRow<Ticket> row = new TableRow<>();
@@ -88,17 +94,24 @@ public class AdminTicketListController {
                     || contains(TicketDisplay.statusText(t.getTicketStatus()), q)
                     || contains(TicketDisplay.person(t.getUser(), ""), q)
                     || contains(TicketDisplay.person(t.getAssignedTo(), "Unassigned"), q));
+            pager.firstPage();
             updateCount();
         });
     }
 
     public void showAll() {
-        show("All Tickets", TicketManager.getInstance().getActiveTickets());
+        List<Ticket> all = new ArrayList<>(TicketManager.getInstance().getActiveTickets());
+        all.addAll(TicketManager.getInstance().getArchivedTickets());
+        show("All Tickets", all);
     }
 
     public void showAssignedToMe() {
         AdminAccount me = (AdminAccount) AccountManager.getInstance().getLoggedIn();
-        show("Assigned To You", me.getAssignedTickets());
+        List<Ticket> mine = new ArrayList<>();
+        for (Ticket t : me.getAssignedTickets()) {
+            if (t.getTicketStatus() != Status.RESOLVED && t.getTicketStatus() != Status.DELETED) mine.add(t);
+        }
+        show("Assigned To You", mine);
     }
 
     public void showUnassigned() {
@@ -116,6 +129,7 @@ public class AdminTicketListController {
     private void show(String heading, List<Ticket> tickets) {
         headingLabel.setText(heading);
         shown.setAll(tickets);
+        pager.firstPage();
         updateCount();
     }
 
